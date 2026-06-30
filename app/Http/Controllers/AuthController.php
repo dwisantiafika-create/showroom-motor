@@ -12,7 +12,11 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return Auth::user()->role === 'admin'
+            $role = Auth::user()->role;
+            if ($role === 'super_admin') {
+                return redirect()->route('superadmin.dashboard');
+            }
+            return $role === 'admin'
                 ? redirect()->route('admin.dashboard')
                 : redirect()->route('customer.dashboard');
         }
@@ -22,13 +26,17 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
+            'email'    => 'required|email',
             'password' => 'required|string',
         ]);
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
             $user = Auth::user();
+            if ($user->role === 'super_admin') {
+                return redirect()->route('superadmin.dashboard')
+                    ->with('success', 'Selamat datang, Pemilik ' . $user->name . '! 👑');
+            }
             if ($user->role === 'admin') {
                 return redirect()->route('admin.dashboard')
                     ->with('success', 'Selamat datang, Admin ' . $user->name . '! 👑');

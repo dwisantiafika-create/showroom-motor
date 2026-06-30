@@ -11,10 +11,11 @@ class AdminMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!Auth::check() || Auth::user()->role !== 'admin') {
-            if (!Auth::check()) {
-                return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
-            }
+        if (!Auth::check()) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        if (!in_array(Auth::user()->role, ['admin', 'super_admin'])) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 

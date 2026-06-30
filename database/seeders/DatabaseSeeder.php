@@ -18,10 +18,17 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         User::factory()->create([
-            'name' => 'Admin Showroom',
-            'email' => 'admin@showroom.com',
+            'name'     => 'Admin Showroom',
+            'email'    => 'admin@showroom.com',
             'password' => bcrypt('password123'),
-            'role' => 'admin',
+            'role'     => 'admin',
+        ]);
+
+        User::factory()->create([
+            'name'     => 'Pemilik Showroom',
+            'email'    => 'superadmin@showroom.com',
+            'password' => bcrypt('superadmin123'),
+            'role'     => 'super_admin',
         ]);
 
         $this->call([

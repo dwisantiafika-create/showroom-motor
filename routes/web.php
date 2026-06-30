@@ -9,6 +9,7 @@ use App\Http\Controllers\MotorController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\SuperAdminController;
 
 // =====================================================
 // PUBLIC ROUTES
@@ -81,3 +82,23 @@ Route::middleware('auth')->group(function () {
 
 // Legacy admin route (backward compat)
 Route::post('/admin/inquiry/{id}/status', [AdminController::class, 'updateBookingStatus'])->name('admin.inquiry.status');
+
+// =====================================================
+// SUPER ADMIN ROUTES (hanya super_admin / pemilik)
+// =====================================================
+Route::middleware(['super_admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    // Dashboard Monitoring
+    Route::get('/', [SuperAdminController::class, 'dashboard'])->name('dashboard');
+
+    // Kelola User & Admin
+    Route::get('/users', [SuperAdminController::class, 'users'])->name('users');
+    Route::get('/users/create', [SuperAdminController::class, 'createAdmin'])->name('users.create');
+    Route::post('/users', [SuperAdminController::class, 'storeAdmin'])->name('users.store');
+    Route::get('/users/{id}/edit', [SuperAdminController::class, 'editUser'])->name('users.edit');
+    Route::put('/users/{id}', [SuperAdminController::class, 'updateUser'])->name('users.update');
+    Route::delete('/users/{id}', [SuperAdminController::class, 'deleteUser'])->name('users.delete');
+
+    // Profil Super Admin
+    Route::get('/profile', [SuperAdminController::class, 'profile'])->name('profile');
+    Route::post('/profile', [SuperAdminController::class, 'updateProfile'])->name('profile.update');
+});
